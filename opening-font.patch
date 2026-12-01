@@ -1,0 +1,446 @@
+diff --git a/src/components/invite/Cover.tsx b/src/components/invite/Cover.tsx
+index c8fce9a..006dc2e 100644
+--- a/src/components/invite/Cover.tsx
++++ b/src/components/invite/Cover.tsx
+@@ -1,115 +1,154 @@
+-import { motion, useReducedMotion } from "framer-motion";
++import { motion, useReducedMotion, type Transition } from "framer-motion";
+ import { useState } from "react";
+ import { COUPLE } from "@/config";
++import { Sparkles } from "./Sparkles";
++
++const EASE = [0.22, 1, 0.36, 1] as const;
++const seg = (a: number, b: number, extra: Partial<Transition> = {}): Transition => ({ delay: a, duration: b - a, ease: EASE, ...extra });
++const u = (n: number) => `calc(var(--u) * ${n})`;
++
++function Seal() {
++  return (
++    <svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">
++      <defs>
++        <radialGradient id="wax" cx="38%" cy="32%">
++          <stop offset="0" stopColor="oklch(0.34 0.01 270)" />
++          <stop offset="0.6" stopColor="var(--seal)" />
++          <stop offset="1" stopColor="oklch(0.1 0.01 270)" />
++        </radialGradient>
++      </defs>
++      <path d="M32 2c4 0 5 2 8 3s6 0 8 3 1 5 3 8 4 4 4 8-2 5-2 8 2 6 0 9-5 3-7 6-1 6-5 7-6-1-9 0-5 4-8 4-5-3-8-4-6 1-8-2-1-5-3-7-5-3-6-7 2-5 1-8-3-5-1-9 5-3 7-6 1-6 5-8 6 0 9-1 5-3 8-3z" fill="url(#wax)" />
++      <circle cx="32" cy="32" r="22" fill="none" stroke="var(--gold)" strokeWidth="1.1" />
++      <circle cx="32" cy="32" r="19.5" fill="none" stroke="var(--gold)" strokeOpacity=".4" strokeWidth=".5" />
++      {Array.from({ length: 24 }, (_, i) => {
++        const a = (i / 24) * Math.PI * 2;
++        return <circle key={i} className="bulb" style={{ animationDelay: `${(i % 6) * 0.4}s` }} cx={(32 + Math.cos(a) * 25).toFixed(2)} cy={(32 + Math.sin(a) * 25).toFixed(2)} r=".7" fill="var(--gold)" />;
++      })}
++      <text x="32" y="38.5" textAnchor="middle" fontFamily="Playfair Display, Georgia, serif" fontStyle="italic" fontWeight={500} fontSize="16" fill="var(--gold)">{COUPLE.monogram}</text>
++    </svg>
++  );
++}
++
++function Tag() {
++  return (
++    <svg viewBox="0 0 44 74" width="100%" height="100%" aria-hidden="true">
++      <path d="M22 0 V14" stroke="oklch(0.92 0.02 85)" strokeWidth=".8" />
++      <g transform="translate(0 14)">
++        <rect x="1" y="1" width="42" height="58" rx="3" fill="oklch(0.99 0.005 85)" />
++        <rect x="3.5" y="3.5" width="37" height="53" rx="2" fill="none" stroke="var(--gold-deep)" strokeWidth=".6" />
++        <path d="M30 59 C34 50 40 48 43 44 V56 a3 3 0 0 1-3 3z" fill="oklch(0.72 0.1 255 / .55)" />
++        <circle cx="22" cy="6" r="1.6" fill="none" stroke="oklch(0.7 0.02 85)" strokeWidth=".6" />
++        {[[9, 50], [13, 53], [7, 54]].map(([x, y], i) => (
++          <g key={i} transform={`translate(${x} ${y})`}>
++            <circle r="2.4" fill="oklch(0.97 0.01 85)" stroke="oklch(0.8 0.02 85)" strokeWidth=".4" />
++            <circle r="1" fill="none" stroke="oklch(0.82 0.03 85)" strokeWidth=".35" />
++          </g>
++        ))}
++        <path d="M5 52 q3-4 6-3 M15 51 q3-1 4 2" stroke="oklch(0.6 0.05 150)" strokeWidth=".6" fill="none" />
++        <text x="22" y="27" textAnchor="middle" fontFamily="Playfair Display, Georgia, serif" fontStyle="italic" fontWeight={500} fontSize="9" fill="var(--navy)">Anas</text>
++        <text x="22" y="34" textAnchor="middle" fontFamily="Playfair Display, Georgia, serif" fontStyle="italic" fontSize="6" fill="var(--gold-deep)">&amp;</text>
++        <text x="22" y="42" textAnchor="middle" fontFamily="Playfair Display, Georgia, serif" fontStyle="italic" fontWeight={500} fontSize="9" fill="var(--navy)">Ayesha</text>
++      </g>
++    </svg>
++  );
++}
+ 
+ export function Cover({ onOpen, onDone }: { onOpen: () => void; onDone: () => void }) {
++  const reduced = useReducedMotion();
+   const [opening, setOpening] = useState(false);
+-  const reduce = useReducedMotion();
+-  const k = reduce ? 0.3 : 1;
++  const [bursts, setBursts] = useState(0);
++  const go = opening && !reduced;
+ 
+-  const tap = () => {
++  const handle = () => {
+     if (opening) return;
++    setBursts((b) => b + 1);
++    navigator.vibrate?.(12);
+     setOpening(true);
+     onOpen();
+-    setTimeout(onDone, 2900 * k);
++    window.setTimeout(onDone, reduced ? 600 : 3000);
+   };
+ 
+-  const ease = [0.65, 0, 0.35, 1] as const;
+-
+   return (
+-    <motion.div
+-      className="absolute inset-0 z-30 flex flex-col items-center justify-center px-6"
+-      exit={{ opacity: 0, scale: 1.04, transition: { duration: 0.8 } }}
+-    >
+-      <motion.p
+-        className="mb-6 font-display text-2xl italic text-gold-gradient"
+-        initial={{ opacity: 0, y: 10 }}
+-        animate={{ opacity: 1, y: 0, transition: { duration: 0.8 } }}
+-      >
+-        {COUPLE.groom.split(" ")[0]} &amp; {COUPLE.bride.split(" ")[0]}
+-      </motion.p>
+-      <div className="relative w-[82%] max-w-[330px] aspect-[4/3]" style={{ perspective: 1000 }}>
+-        {/* letter rising */}
+-        <motion.div
+-          className="absolute inset-x-[6%] top-[8%] bottom-[8%] rounded-sm bg-ivory/95 shadow-lg"
+-          initial={{ y: 0 }}
+-          animate={opening ? { y: "-28%", transition: { delay: 1.7 * k, duration: 0.9 * k, ease } } : {}}
+-        >
+-          <div className="flex h-[45%] items-center justify-center font-script text-3xl text-gold-deep">{COUPLE.monogram}</div>
+-        </motion.div>
+-        {/* envelope body */}
+-        <div className="absolute inset-0 overflow-hidden rounded-md border border-ivory/40 bg-ivory/20 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.6)] backdrop-blur-md">
+-          <div className="absolute inset-0 bg-linear-to-b from-ivory/10 to-ivory/30" />
+-          <div className="absolute inset-x-0 bottom-0 h-[60%] bg-ivory/15" style={{ clipPath: "polygon(0 100%, 50% 15%, 100% 100%)" }} />
+-        </div>
+-        {/* flap */}
+-        <motion.div
+-          className="absolute inset-x-0 top-0 h-[58%] origin-top"
+-          style={{ transformStyle: "preserve-3d", zIndex: 5 }}
+-          animate={opening ? { rotateX: 180, zIndex: 0, transition: { delay: 0.9 * k, duration: 1.1 * k, ease } } : { rotateX: 0 }}
+-        >
+-          <div
+-            className="absolute inset-0 border-t border-ivory/40 bg-ivory/35 backdrop-blur-md"
+-            style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)", backfaceVisibility: "hidden" }}
+-          />
+-          <div className="absolute inset-0 bg-ivory/25" style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)", transform: "rotateX(180deg)", backfaceVisibility: "hidden" }} />
+-        </motion.div>
+-        {/* ribbons */}
+-        <motion.div
+-          className="absolute inset-x-0 top-[calc(56%-6px)] z-10 h-3 bg-gold-gradient shadow-md"
+-          animate={opening ? { scaleX: 0, opacity: 0, transition: { duration: 0.8 * k, ease } } : {}}
+-        />
+-        <motion.div
+-          className="absolute inset-y-0 left-[calc(50%-6px)] z-10 w-3 bg-gold-gradient shadow-md"
+-          animate={opening ? { scaleY: 0, opacity: 0, transition: { duration: 0.8 * k, ease } } : {}}
+-        />
+-        {/* bow */}
+-        <div className="pointer-events-none absolute left-1/2 top-[56%] z-10 h-0 w-0">
+-          {[-1, 1].map((s) => (
+-            <motion.svg
+-              key={s}
+-              viewBox="0 0 60 40"
+-              className="absolute -top-[22px] h-11 w-16"
+-              style={{ left: s < 0 ? -78 : 14, transformOrigin: s < 0 ? "100% 50%" : "0% 50%" }}
+-              animate={opening ? { rotate: s * 40, x: s * 30, opacity: 0, transition: { duration: 0.9 * k, ease } } : {}}
+-            >
+-              <path
+-                d={s < 0 ? "M60 20 C 30 -5, 0 0, 4 20 C 0 40, 30 45, 60 20 Z" : "M0 20 C 30 -5, 60 0, 56 20 C 60 40, 30 45, 0 20 Z"}
+-                fill="url(#gg)"
+-                stroke="var(--gold-deep)"
+-              />
+-              <defs>
+-                <linearGradient id="gg" x1="0" x2="1">
+-                  <stop offset="0" stopColor="var(--gold-deep)" />
+-                  <stop offset="0.5" stopColor="var(--gold-soft)" />
+-                  <stop offset="1" stopColor="var(--gold)" />
+-                </linearGradient>
+-              </defs>
+-            </motion.svg>
++    <motion.div className="absolute inset-0 z-30" style={{ containerType: "size" }}
++      exit={{ opacity: 0, transition: { duration: 0.6 } }}>
++      <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ ["--u" as string]: "calc(100cqw / 390)", paddingTop: u(80) }}>
++        <div style={{ height: u(24) }} />
++        <div className="float"><motion.div className="envelope" animate={go ? { scale: [1, 1.04, 1] } : {}} transition={seg(0, 0.55)}>
++          <div className="env-shadow" />
++          <motion.div aria-hidden="true" style={{ position: "absolute", inset: "-20%", borderRadius: "50%", background: "radial-gradient(circle, oklch(0.88 0.1 82 / .55), transparent 65%)" }}
++            initial={{ opacity: 0, scale: 0.6 }} animate={go ? { opacity: [0, 1, 0.8], scale: [0.6, 1.2, 1.4] } : {}} transition={seg(1.3, 2.7)} />
++          <motion.div aria-hidden="true" style={{ position: "absolute", inset: "6% 8%", borderRadius: 8, display: "grid", placeItems: "center",
++            background: "linear-gradient(180deg, var(--navy), var(--navy-deep))", border: "1px solid color-mix(in oklab, var(--gold) 60%, transparent)", boxShadow: "var(--shadow-soft)" }}
++            initial={{ opacity: 0, y: "12%", scale: 0.92 }}
++            animate={go ? { opacity: [0, 1, 1], y: ["12%", "-2%", "-2%"], scale: [0.92, 1, 3.2] } : {}}
++            transition={{ delay: 1.7, duration: 1.7, ease: EASE, times: [0, 0.47, 1] }}>
++            <span className="font-display italic text-gold-gradient" style={{ fontSize: u(54), fontWeight: 500 }}>{COUPLE.monogram}</span>
++          </motion.div>
++          {(["l", "r"] as const).map((s) => (
++            <motion.div key={s} className={`vellum vellum-${s}`}
++              animate={go ? { rotateY: s === "l" ? -105 : 105 } : {}} transition={seg(1.3, 2.3)}>
++              <motion.div className="vellum-sheen" animate={go ? { opacity: [0, 1, 0], x: ["-40%", "40%"] } : {}} transition={seg(1.3, 2.3)} />
++            </motion.div>
++          ))}
++          {(["l", "r"] as const).map((s) => (
++            <motion.div key={s} className={`ribbon ribbon-${s}`}
++              animate={go ? { x: s === "l" ? ["0%", "-30%", "-90%"] : ["0%", "30%", "90%"], y: [0, -3, 2], opacity: [1, 1, 0] } : {}}
++              transition={seg(0.8, 1.55)}>
++              <span className="rb-shimmer" />
++            </motion.div>
+           ))}
+-        </div>
+-        {/* seal */}
+-        <motion.button
+-          type="button"
+-          onClick={tap}
+-          aria-label="Tap the seal to open the invitation"
+-          className="absolute left-1/2 top-[56%] z-20 flex h-20 w-20 items-center justify-center rounded-full bg-seal shadow-[0_6px_18px_rgba(0,0,0,0.6),inset_0_-4px_8px_rgba(255,255,255,0.08)] ring-2 ring-gold/60 focus-visible:outline-2 focus-visible:outline-gold"
+-          style={{ x: "-50%", y: "-50%" }}
+-          animate={opening ? { scale: 1.3, opacity: 0, transition: { delay: 0.5 * k, duration: 0.6 * k } } : reduce ? {} : { scale: [1, 1.05, 1] }}
+-          transition={{ repeat: Infinity, duration: 2.2 }}
+-          whileTap={{ scale: 0.92 }}
+-        >
+-          <span className="absolute inset-1.5 rounded-full border border-gold/40" />
+-          <span className="font-display text-xl italic text-gold-gradient">{COUPLE.monogram}</span>
+-        </motion.button>
++          <div style={{ position: "absolute", left: "30%", top: "60%", width: u(58), height: u(44), marginLeft: u(-29), marginTop: u(-20) }} aria-hidden="true">
++            <motion.svg viewBox="0 0 58 44" style={{ position: "absolute", inset: 0, overflow: "visible" }}
++              animate={go ? { scaleX: [1, 1.25, 1.4], x: [0, 0, -30], opacity: [1, 1, 0] } : {}} transition={seg(0, 1.05, { times: [0, 0.5, 1] })}>
++              <path d="M27 22 L16 42 L21 40 L23 44 L29 24Z" fill="oklch(0.6 0.15 265)" stroke="oklch(0.85 0.06 260)" strokeWidth=".6" />
++              <path d="M31 22 L42 42 L37 40 L35 44 L29 24Z" fill="oklch(0.55 0.16 265)" stroke="oklch(0.85 0.06 260)" strokeWidth=".6" />
++            </motion.svg>
++            <motion.svg viewBox="0 0 58 44" style={{ position: "absolute", inset: 0, overflow: "visible" }}
++              animate={go ? { scale: [1, 0.7, 0.3], y: [0, -6, -12], opacity: [1, 1, 0] } : {}} transition={seg(0, 1.0, { times: [0, 0.55, 1] })}>
++              <path d="M29 20 C20 6 4 4 3 14 C2 24 18 26 29 21Z" fill="oklch(0.66 0.14 265)" stroke="oklch(0.88 0.05 260)" strokeWidth=".7" />
++              <path d="M29 20 C38 6 54 4 55 14 C56 24 40 26 29 21Z" fill="oklch(0.62 0.15 265)" stroke="oklch(0.88 0.05 260)" strokeWidth=".7" />
++              <path d="M8 13 C12 9 20 11 26 18 M50 13 C46 9 38 11 32 18" stroke="oklch(0.9 0.05 260 / .7)" strokeWidth=".8" fill="none" />
++            </motion.svg>
++            <motion.svg viewBox="0 0 58 44" style={{ position: "absolute", inset: 0, overflow: "visible" }}
++              animate={go ? { scale: [1, 0.55, 0.4], rotate: [0, -8, -8], opacity: [1, 1, 0] } : {}} transition={seg(0, 1.05, { times: [0, 0.52, 1] })}>
++              <ellipse cx="29" cy="20.5" rx="6" ry="5.5" fill="oklch(0.58 0.15 265)" stroke="oklch(0.88 0.05 260)" strokeWidth=".7" />
++              <circle cx="29" cy="20.5" r="2.4" fill="oklch(0.97 0.01 85)" />
++              <circle cx="28.3" cy="19.8" r=".8" fill="oklch(1 0 0)" />
++            </motion.svg>
++          </div>
++          <motion.div aria-hidden="true" style={{ position: "absolute", left: "30%", top: `calc(60% + ${u(6)})`, width: u(44), height: u(74), marginLeft: u(-22) }}
++            animate={go ? { opacity: 0, y: 10 } : {}} transition={seg(0.45, 1.05)}>
++            <div className="tag-sway" style={{ width: "100%", height: "100%" }}><Tag /></div>
++          </motion.div>
++          <motion.div style={{ position: "absolute", left: "72%", top: "60%", width: 0, height: 0 }}
++            animate={go ? { scale: [1, 1.08, 1.08], y: [0, 0, 12], opacity: [1, 1, 0] } : {}} transition={seg(0.8, 1.55)}>
++            <motion.button type="button" className="seal-btn" aria-label="Tap the seal to open the invitation" disabled={opening}
++              style={{ left: u(-38), top: u(-38) }} onClick={handle}
++              whileTap={{ scale: 0.92 }} animate={bursts ? { scale: [0.92, 1.05, 1] } : {}} transition={{ duration: 0.45, times: [0, 0.55, 1], ease: [0.22, 1, 0.36, 1] }}>
++              {!opening && <span className="seal-ring" />}
++              <span style={{ width: u(58), height: u(58), display: "block", filter: "drop-shadow(0 4px 6px oklch(0 0 0 / .5))" }}><Seal /></span>
++            </motion.button>
++            {bursts > 0 && (
++              <div key={bursts} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
++                <motion.span style={{ position: "absolute", width: u(60), height: u(60), left: u(-30), top: u(-30), borderRadius: "50%", border: "2px solid var(--gold)" }}
++                  initial={{ scale: 0.6, opacity: 0.9 }} animate={{ scale: 2.4, opacity: 0 }} transition={{ duration: 0.9, ease: EASE }} />
++                <div style={{ position: "absolute", left: -1, top: -1, width: 2, height: 2 }}><Sparkles count={12} spread={70} seed={bursts} /></div>
++              </div>
++            )}
++          </motion.div>
++          {go && <div style={{ position: "absolute", left: "30%", top: "60%", width: 2, height: 2 }}><Sparkles count={14} spread={60} delay={0.45} seed={5} /></div>}
++          {go && <Sparkles count={20} spread={50} rise={110} delay={1.8} duration={1.6} seed={9} />}
++        </motion.div></div>
++        <div style={{ height: u(32) }} />
++        <h1 className="font-display italic text-gold-gradient gold-glow" style={{ whiteSpace: "nowrap", margin: 0, fontWeight: 500, lineHeight: 1.15, fontSize: "clamp(34px, calc(var(--u) * 46), 50px)" }}>
++          {COUPLE.groom.split(" ")[0]} &amp; {COUPLE.bride.split(" ")[0]}
++        </h1>
++        <div style={{ height: u(12) }} />
++        <p className="font-serif text-gold" style={{ margin: 0, fontSize: 12, letterSpacing: "0.3em" }}>NIKAH &amp; WALIMA INVITATION</p>
++        <div style={{ height: u(20) }} />
++        <motion.p className={opening ? "font-serif text-gold" : "font-serif text-gold hint"} style={{ margin: 0, fontSize: 11, letterSpacing: "0.3em" }}
++          animate={opening ? { opacity: 0 } : {}} transition={{ duration: 0.4 }}>TAP THE SEAL</motion.p>
+       </div>
+-      <motion.p
+-        className="mt-8 font-serif text-xs tracking-[0.35em] text-gold-soft"
+-        animate={opening ? { opacity: 0 } : { opacity: [0.5, 1, 0.5] }}
+-        transition={{ repeat: opening ? 0 : Infinity, duration: 2.4 }}
+-      >
+-        TAP THE SEAL
+-      </motion.p>
+     </motion.div>
+   );
+ }
+diff --git a/src/components/invite/Scenes.tsx b/src/components/invite/Scenes.tsx
+index 609f958..daca8c3 100644
+--- a/src/components/invite/Scenes.tsx
++++ b/src/components/invite/Scenes.tsx
+@@ -43,7 +43,7 @@ function Script({ children, className = "text-5xl" }: { children: ReactNode; cla
+           ? { hidden: { opacity: 0 }, show: { opacity: 1 } }
+           : { hidden: { clipPath: "inset(0 100% 0 0)" }, show: { clipPath: "inset(0 0% 0 0)", transition: { duration: 1.2, ease: "easeInOut" } } }
+       }
+-      className={`font-script leading-tight text-gold-gradient gold-glow px-2 py-1 ${className}`}
++      className={`font-display italic font-medium leading-tight text-gold-gradient gold-glow px-2 py-1 ${className}`}
+     >
+       {children}
+     </motion.div>
+@@ -112,7 +112,7 @@ function EventScene({ ev }: { ev: InviteEvent }) {
+   return (
+     <>
+       <Arabic className="text-2xl">{COPY.inshaAllah}</Arabic>
+-      <Script className="text-7xl">{ev.title}</Script>
++      <Script className="text-6xl">{ev.title}</Script>
+       <Divider />
+       <div className="mt-2 space-y-3 font-serif text-lg">
+         <SlideRow>
+@@ -163,7 +163,7 @@ function SaveTheDate() {
+   const marked = new Set(EVENTS.map((e) => e.day));
+   return (
+     <>
+-      <Script className="text-5xl">{COPY.saveTheDate}</Script>
++      <Script className="text-4xl">{COPY.saveTheDate}</Script>
+       <Item>
+         <p className="font-serif text-sm tracking-[0.3em] text-gold-soft">{CALENDAR.year} · {CALENDAR.monthLabel}</p>
+       </Item>
+@@ -194,11 +194,11 @@ function FinalScene({ onReplay }: { onReplay: () => void }) {
+   const [nikah, walima] = EVENTS as [InviteEvent, InviteEvent];
+   return (
+     <>
+-      <Script className="text-4xl">{COPY.finalHeading}</Script>
++      <Script className="text-3xl">{COPY.finalHeading}</Script>
+       <div className="mt-3 grid w-full grid-cols-2 gap-2.5">
+         {EVENTS.map((e) => (
+           <Item key={e.id} className="min-w-0 rounded-xl border border-gold/40 bg-navy/60 p-3 text-left backdrop-blur-sm">
+-            <p className="font-script text-3xl text-gold-gradient">{e.title}</p>
++            <p className="font-display italic font-medium text-2xl text-gold-gradient">{e.title}</p>
+             <p className="mt-1 font-serif text-sm text-ivory">{e.shortDate}</p>
+             <p className="font-serif text-xs text-ivory/80">7:30 PM</p>
+             <p className="mt-1 break-words font-serif text-xs font-bold tracking-wide text-gold-soft">{e.venue}</p>
+@@ -221,7 +221,7 @@ export function Scene({ index, onMonogram, onReplay }: { index: number; onMonogr
+   let body: ReactNode = null;
+   switch (index) {
+     case 0:
+-      body = (<><Arabic className="text-4xl">{COPY.salamArabic}</Arabic><Script className="text-5xl">{COPY.salam}</Script></>);
++      body = (<><Arabic className="text-4xl">{COPY.salamArabic}</Arabic><Script className="text-4xl">{COPY.salam}</Script></>);
+       break;
+     case 1:
+       body = (
+@@ -245,10 +245,10 @@ export function Scene({ index, onMonogram, onReplay }: { index: number; onMonogr
+     case 3:
+       body = (
+         <>
+-          <Script className="text-5xl">{COUPLE.groom}</Script>
++          <Script className="text-4xl">{COUPLE.groom}</Script>
+           <Item><p className="font-serif text-sm italic text-ivory/80">{COUPLE.groomParent}</p></Item>
+           <Heart />
+-          <Script className="text-5xl">{COUPLE.bride}</Script>
++          <Script className="text-4xl">{COUPLE.bride}</Script>
+           <Item><p className="font-serif text-sm italic text-ivory/80">{COUPLE.brideParent}</p></Item>
+         </>
+       );
+@@ -266,7 +266,7 @@ export function Scene({ index, onMonogram, onReplay }: { index: number; onMonogr
+       body = (
+         <>
+           <Item><p className="font-serif text-xl font-bold tracking-[0.4em] text-ivory">{COPY.barakallah}</p></Item>
+-          <Script className="text-5xl">{COPY.duaTitle}</Script>
++          <Script className="text-4xl">{COPY.duaTitle}</Script>
+           <Arabic className="text-2xl">{COPY.duaArabic}</Arabic>
+           <Item><p className="mx-auto max-w-[300px] font-serif text-base italic text-gold-soft">{COPY.duaTranslit}</p></Item>
+           <Item><p className="mx-auto mt-3 max-w-[300px] font-serif text-base text-ivory/90">{COPY.duaMeaning}</p></Item>
+@@ -277,7 +277,7 @@ export function Scene({ index, onMonogram, onReplay }: { index: number; onMonogr
+       body = (
+         <>
+           <Item><p className="font-serif text-base font-semibold tracking-[0.3em] text-gold">{COPY.compliments.toUpperCase()}</p></Item>
+-          <Script className="text-5xl">{COPY.complimentsFrom}</Script>
++          <Script className="text-3xl">{COPY.complimentsFrom}</Script>
+           <Item>
+             <a href={COPY.phoneTel} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-gold/50 px-5 font-serif text-lg text-ivory">
+               <Phone size={16} className="text-gold" />{COPY.phoneDisplay}
+diff --git a/src/components/invite/Sparkles.tsx b/src/components/invite/Sparkles.tsx
+new file mode 100644
+index 0000000..10188f4
+--- /dev/null
++++ b/src/components/invite/Sparkles.tsx
+@@ -0,0 +1,30 @@
++import { motion } from "framer-motion";
++
++const rnd = (i: number, s: number) => {
++  const x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453;
++  return x - Math.floor(x);
++};
++
++/** Burst of gold sparkles from a point (percent coords inside parent). */
++export function Sparkles({ count, x = "50%", y = "50%", spread = 60, rise = 0, delay = 0, duration = 1.1, seed = 1 }: {
++  count: number; x?: string; y?: string; spread?: number; rise?: number; delay?: number; duration?: number; seed?: number;
++}) {
++  return (
++    <div className="layer" style={{ zIndex: 60 }} aria-hidden="true">
++      {Array.from({ length: count }, (_, i) => {
++        const a = (i / count) * Math.PI * 2 + rnd(i, seed) * 0.6;
++        const d = spread * (0.5 + rnd(i, seed + 2) * 0.6);
++        const s = 4 + rnd(i, seed + 4) * 5;
++        return (
++          <motion.svg key={i} width={s * 2} height={s * 2} viewBox="-10 -10 20 20"
++            style={{ position: "absolute", left: x, top: y, marginLeft: -s, marginTop: -s }}
++            initial={{ x: 0, y: 0, scale: 0, opacity: 0 }}
++            animate={{ x: Math.cos(a) * d, y: Math.sin(a) * d - rise * (0.6 + rnd(i, seed + 6)), scale: [0, 1, 0.6], opacity: [0, 1, 0] }}
++            transition={{ duration: duration * (0.8 + rnd(i, seed + 8) * 0.5), delay: delay + rnd(i, seed + 9) * 0.25, ease: [0.22, 1, 0.36, 1] }}>
++            <path d="M0 -10 L2 -2 L10 0 L2 2 L0 10 L-2 2 L-10 0 L-2 -2Z" fill="var(--gold)" />
++          </motion.svg>
++        );
++      })}
++    </div>
++  );
++}
+diff --git a/src/routes/__root.tsx b/src/routes/__root.tsx
+index 6158aa8..1305593 100644
+--- a/src/routes/__root.tsx
++++ b/src/routes/__root.tsx
+@@ -98,7 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
+       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+       {
+         rel: "stylesheet",
+-        href: "https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Great+Vibes&family=Playfair+Display:ital,wght@1,500;1,600&display=swap",
++        href: "https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@1,500;1,600&display=swap",
+       },
+       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+     ],
+diff --git a/src/styles.css b/src/styles.css
+index 7c279ff..5817ff1 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -77,7 +77,7 @@
+   --color-gold-deep: var(--gold-deep);
+   --color-ivory: var(--ivory);
+   --color-seal: var(--seal);
+-  --font-script: "Great Vibes", cursive;
++  --font-script: "Playfair Display", serif;
+   --font-display: "Playfair Display", serif;
+   --font-serif: "Cormorant Garamond", serif;
+   --font-arabic: "Amiri", serif;
+@@ -202,3 +202,41 @@
+   .shimmer::after, .twinkle { animation: none !important; }
+ }
+ html, body { overflow: hidden; overscroll-behavior: none; background: var(--navy-deep); }
++
++/* ---------- Cover (vellum envelope + ribbon + seal) ---------- */
++:root {
++  --ribbon-hi: oklch(0.57 0.18 268);
++  --ribbon-lo: oklch(0.37 0.16 268);
++  --gold-hi: oklch(0.91 0.07 88);
++  --shadow-soft: 0 2px 6px oklch(0 0 0 / 0.18), 0 12px 32px -8px oklch(0 0 0 / 0.45);
++  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
++}
++.layer { position: absolute; inset: 0; pointer-events: none; }
++.envelope { position: relative; width: min(66cqw, 280px); aspect-ratio: 3 / 4; perspective: 1200px; }
++.vellum { position: absolute; top: 0; bottom: 0; width: 50%;
++  background: linear-gradient(160deg, oklch(1 0 0 / 0.18), oklch(1 0 0 / 0.12) 55%, oklch(1 0 0 / 0.15));
++  backdrop-filter: blur(6px); border: 1px solid oklch(1 0 0 / 0.35); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.25);
++  backface-visibility: hidden; overflow: hidden; }
++.vellum-l { left: 0; border-right-color: oklch(1 0 0 / 0.22); border-radius: 6px 0 0 6px; transform-origin: left center; }
++.vellum-r { right: 0; border-left-color: oklch(1 0 0 / 0.22); border-radius: 0 6px 6px 0; transform-origin: right center; }
++.vellum-sheen { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, oklch(1 0 0 / 0.22) 50%, transparent 65%); opacity: 0; }
++.env-shadow { position: absolute; inset: 4% 6% -4%; border-radius: 12px; box-shadow: 0 30px 50px -10px oklch(0.05 0.05 268 / 0.7), 0 6px 14px oklch(0 0 0 / 0.3); }
++.ribbon { position: absolute; top: 60%; height: calc(var(--u) * 24); margin-top: calc(var(--u) * -12); overflow: hidden;
++  background: linear-gradient(180deg, oklch(0.75 0.12 265) 0%, var(--ribbon-hi) 18%, var(--ribbon-lo) 100%);
++  box-shadow: 0 3px 8px oklch(0.05 0.05 268 / 0.5), inset 0 1px 0 oklch(0.92 0.06 260 / 0.9); }
++.ribbon-l { left: -6px; right: 50%; }
++.ribbon-r { left: 50%; right: -6px; }
++.rb-shimmer { position: absolute; top: 0; bottom: 0; width: 40%; left: -50%; background: linear-gradient(100deg, transparent, oklch(1 0 0 / 0.45), transparent); animation: rb-shimmer 3s var(--ease-lux) infinite; pointer-events: none; }
++.float { animation: float 6s ease-in-out infinite; }
++.hint { animation: breathe-op 2.6s ease-in-out infinite; }
++.seal-btn { position: absolute; width: calc(var(--u) * 76); height: calc(var(--u) * 76); min-width: 72px; min-height: 72px; border: 0; padding: 0; background: transparent; cursor: pointer; pointer-events: auto; border-radius: 50%; display: grid; place-items: center; touch-action: manipulation; }
++.seal-btn:disabled { cursor: default; }
++.seal-ring { position: absolute; inset: 12%; border-radius: 50%; border: 1.5px solid var(--gold); animation: ring-pulse 2s ease-out infinite; pointer-events: none; }
++.tag-sway { animation: tag-sway 5s ease-in-out infinite; transform-origin: top center; }
++.bulb { animation: twinkle 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
++@keyframes rb-shimmer { 0% { transform: translateX(0); } 40%, 100% { transform: translateX(400%); } }
++@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
++@keyframes breathe-op { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
++@keyframes ring-pulse { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(1.4); opacity: 0; } }
++@keyframes tag-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(-3deg); } }
++@media (prefers-reduced-motion: reduce) { .rb-shimmer, .float, .seal-ring, .tag-sway, .hint, .bulb { animation: none !important; } }

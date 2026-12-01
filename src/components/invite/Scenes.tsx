@@ -43,7 +43,7 @@ function Script({ children, className = "text-5xl" }: { children: ReactNode; cla
           ? { hidden: { opacity: 0 }, show: { opacity: 1 } }
           : { hidden: { clipPath: "inset(0 100% 0 0)" }, show: { clipPath: "inset(0 0% 0 0)", transition: { duration: 1.2, ease: "easeInOut" } } }
       }
-      className={`font-script leading-tight text-gold-gradient gold-glow px-2 py-1 ${className}`}
+      className={`font-display italic font-medium leading-tight text-gold-gradient gold-glow px-2 py-1 ${className}`}
     >
       {children}
     </motion.div>
@@ -112,7 +112,7 @@ function EventScene({ ev }: { ev: InviteEvent }) {
   return (
     <>
       <Arabic className="text-2xl">{COPY.inshaAllah}</Arabic>
-      <Script className="text-7xl">{ev.title}</Script>
+      <Script className="text-6xl">{ev.title}</Script>
       <Divider />
       <div className="mt-2 space-y-3 font-serif text-lg">
         <SlideRow>
@@ -163,7 +163,7 @@ function SaveTheDate() {
   const marked = new Set(EVENTS.map((e) => e.day));
   return (
     <>
-      <Script className="text-5xl">{COPY.saveTheDate}</Script>
+      <Script className="text-4xl">{COPY.saveTheDate}</Script>
       <Item>
         <p className="font-serif text-sm tracking-[0.3em] text-gold-soft">{CALENDAR.year} · {CALENDAR.monthLabel}</p>
       </Item>
@@ -194,11 +194,11 @@ function FinalScene({ onReplay }: { onReplay: () => void }) {
   const [nikah, walima] = EVENTS as [InviteEvent, InviteEvent];
   return (
     <>
-      <Script className="text-4xl">{COPY.finalHeading}</Script>
+      <Script className="text-3xl">{COPY.finalHeading}</Script>
       <div className="mt-3 grid w-full grid-cols-2 gap-2.5">
         {EVENTS.map((e) => (
           <Item key={e.id} className="min-w-0 rounded-xl border border-gold/40 bg-navy/60 p-3 text-left backdrop-blur-sm">
-            <p className="font-script text-3xl text-gold-gradient">{e.title}</p>
+            <p className="font-display italic font-medium text-2xl text-gold-gradient">{e.title}</p>
             <p className="mt-1 font-serif text-sm text-ivory">{e.shortDate}</p>
             <p className="font-serif text-xs text-ivory/80">7:30 PM</p>
             <p className="mt-1 break-words font-serif text-xs font-bold tracking-wide text-gold-soft">{e.venue}</p>
@@ -221,7 +221,7 @@ export function Scene({ index, onMonogram, onReplay }: { index: number; onMonogr
   let body: ReactNode = null;
   switch (index) {
     case 0:
-      body = (<><Arabic className="text-4xl">{COPY.salamArabic}</Arabic><Script className="text-5xl">{COPY.salam}</Script></>);
+      body = (<><Arabic className="text-4xl">{COPY.salamArabic}</Arabic><Script className="text-4xl">{COPY.salam}</Script></>);
       break;
     case 1:
       body = (
@@ -245,10 +245,10 @@ export function Scene({ index, onMonogram, onReplay }: { index: number; onMonogr
     case 3:
       body = (
         <>
-          <Script className="text-5xl">{COUPLE.groom}</Script>
+          <Script className="text-4xl">{COUPLE.groom}</Script>
           <Item><p className="font-serif text-sm italic text-ivory/80">{COUPLE.groomParent}</p></Item>
           <Heart />
-          <Script className="text-5xl">{COUPLE.bride}</Script>
+          <Script className="text-4xl">{COUPLE.bride}</Script>
           <Item><p className="font-serif text-sm italic text-ivory/80">{COUPLE.brideParent}</p></Item>
         </>
       );
@@ -266,7 +266,7 @@ export function Scene({ index, onMonogram, onReplay }: { index: number; onMonogr
       body = (
         <>
           <Item><p className="font-serif text-xl font-bold tracking-[0.4em] text-ivory">{COPY.barakallah}</p></Item>
-          <Script className="text-5xl">{COPY.duaTitle}</Script>
+          <Script className="text-4xl">{COPY.duaTitle}</Script>
           <Arabic className="text-2xl">{COPY.duaArabic}</Arabic>
           <Item><p className="mx-auto max-w-[300px] font-serif text-base italic text-gold-soft">{COPY.duaTranslit}</p></Item>
           <Item><p className="mx-auto mt-3 max-w-[300px] font-serif text-base text-ivory/90">{COPY.duaMeaning}</p></Item>
@@ -277,7 +277,7 @@ export function Scene({ index, onMonogram, onReplay }: { index: number; onMonogr
       body = (
         <>
           <Item><p className="font-serif text-base font-semibold tracking-[0.3em] text-gold">{COPY.compliments.toUpperCase()}</p></Item>
-          <Script className="text-5xl">{COPY.complimentsFrom}</Script>
+          <Script className="text-3xl">{COPY.complimentsFrom}</Script>
           <Item>
             <a href={COPY.phoneTel} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-gold/50 px-5 font-serif text-lg text-ivory">
               <Phone size={16} className="text-gold" />{COPY.phoneDisplay}

@@ -77,7 +77,7 @@
   --color-gold-deep: var(--gold-deep);
   --color-ivory: var(--ivory);
   --color-seal: var(--seal);
-  --font-script: "Great Vibes", cursive;
+  --font-script: "Playfair Display", serif;
   --font-display: "Playfair Display", serif;
   --font-serif: "Cormorant Garamond", serif;
   --font-arabic: "Amiri", serif;
@@ -202,3 +202,41 @@
   .shimmer::after, .twinkle { animation: none !important; }
 }
 html, body { overflow: hidden; overscroll-behavior: none; background: var(--navy-deep); }
+
+/* ---------- Cover (vellum envelope + ribbon + seal) ---------- */
+:root {
+  --ribbon-hi: oklch(0.57 0.18 268);
+  --ribbon-lo: oklch(0.37 0.16 268);
+  --gold-hi: oklch(0.91 0.07 88);
+  --shadow-soft: 0 2px 6px oklch(0 0 0 / 0.18), 0 12px 32px -8px oklch(0 0 0 / 0.45);
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.layer { position: absolute; inset: 0; pointer-events: none; }
+.envelope { position: relative; width: min(66cqw, 280px); aspect-ratio: 3 / 4; perspective: 1200px; }
+.vellum { position: absolute; top: 0; bottom: 0; width: 50%;
+  background: linear-gradient(160deg, oklch(1 0 0 / 0.18), oklch(1 0 0 / 0.12) 55%, oklch(1 0 0 / 0.15));
+  backdrop-filter: blur(6px); border: 1px solid oklch(1 0 0 / 0.35); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.25);
+  backface-visibility: hidden; overflow: hidden; }
+.vellum-l { left: 0; border-right-color: oklch(1 0 0 / 0.22); border-radius: 6px 0 0 6px; transform-origin: left center; }
+.vellum-r { right: 0; border-left-color: oklch(1 0 0 / 0.22); border-radius: 0 6px 6px 0; transform-origin: right center; }
+.vellum-sheen { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, oklch(1 0 0 / 0.22) 50%, transparent 65%); opacity: 0; }
+.env-shadow { position: absolute; inset: 4% 6% -4%; border-radius: 12px; box-shadow: 0 30px 50px -10px oklch(0.05 0.05 268 / 0.7), 0 6px 14px oklch(0 0 0 / 0.3); }
+.ribbon { position: absolute; top: 60%; height: calc(var(--u) * 24); margin-top: calc(var(--u) * -12); overflow: hidden;
+  background: linear-gradient(180deg, oklch(0.75 0.12 265) 0%, var(--ribbon-hi) 18%, var(--ribbon-lo) 100%);
+  box-shadow: 0 3px 8px oklch(0.05 0.05 268 / 0.5), inset 0 1px 0 oklch(0.92 0.06 260 / 0.9); }
+.ribbon-l { left: -6px; right: 50%; }
+.ribbon-r { left: 50%; right: -6px; }
+.rb-shimmer { position: absolute; top: 0; bottom: 0; width: 40%; left: -50%; background: linear-gradient(100deg, transparent, oklch(1 0 0 / 0.45), transparent); animation: rb-shimmer 3s var(--ease-lux) infinite; pointer-events: none; }
+.float { animation: float 6s ease-in-out infinite; }
+.hint { animation: breathe-op 2.6s ease-in-out infinite; }
+.seal-btn { position: absolute; width: calc(var(--u) * 76); height: calc(var(--u) * 76); min-width: 72px; min-height: 72px; border: 0; padding: 0; background: transparent; cursor: pointer; pointer-events: auto; border-radius: 50%; display: grid; place-items: center; touch-action: manipulation; }
+.seal-btn:disabled { cursor: default; }
+.seal-ring { position: absolute; inset: 12%; border-radius: 50%; border: 1.5px solid var(--gold); animation: ring-pulse 2s ease-out infinite; pointer-events: none; }
+.tag-sway { animation: tag-sway 5s ease-in-out infinite; transform-origin: top center; }
+.bulb { animation: twinkle 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes rb-shimmer { 0% { transform: translateX(0); } 40%, 100% { transform: translateX(400%); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes breathe-op { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes ring-pulse { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(1.4); opacity: 0; } }
+@keyframes tag-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .rb-shimmer, .float, .seal-ring, .tag-sway, .hint, .bulb { animation: none !important; } }
