@@ -8,6 +8,7 @@ import { FairyLights, FlowerCorners, PetalRain } from "@/components/invite/Decor
 import { Scene } from "@/components/invite/Scenes";
 
 const TITLE = "Anas & Ayesha – Nikah & Walima Invitation";
+const OG_IMAGE = "https://anas-ayesha-wedding-invitation.vercel.app/og-image.jpg";
 const DESC = "With the blessings of Late. Arif Nisar Qureshi — Nikah: Sat 19 Dec 2026 · Walima: Mon 21 Dec 2026, Mumbra";
 
 export const Route = createFileRoute("/")({
@@ -18,6 +19,10 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { name: "twitter:image", content: OG_IMAGE },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: TITLE },
       { name: "twitter:description", content: DESC },
