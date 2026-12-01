@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Invitation app
+- All copy, event data and scene timings live in src/config.ts (SCENE_DURATIONS); components read from it so text edits never touch UI code.
+- Optional assets (/music.mp3, /flowers-*.png) fail silently; flower images are opt-in via USE_FLOWER_IMAGES to avoid 404 console noise.
