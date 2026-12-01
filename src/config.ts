@@ -59,7 +59,7 @@ export const EVENTS: InviteEvent[] = [
     timeLabel: "At 7:30 PM, After Namaz-E-Magrib",
     venue: "KINJAL WEDDING LAWN",
     address: "Opp. Mek Company, Mumbra",
-    mapUrl: "https://www.google.com/maps/search/?api=1&query=Kinjal+Wedding+Lawn+Mumbra",
+    mapUrl: https://maps.app.goo.gl/AvfLGpNRqJTLfrs79,
     start: "2026-12-19T19:30:00+05:30",
     end: "2026-12-19T22:30:00+05:30",
     icsLocation: "Kinjal Wedding Lawn, Opp. Mek Company, Mumbra",
